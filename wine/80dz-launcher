@@ -1,0 +1,10 @@
+#!/bin/sh
+# Launch the installed 80对战平台 client through Wine.
+set -eu
+prefix_file="${XDG_CONFIG_HOME:-$HOME/.config}/80dz/wine-prefix"
+if [ -z "${WINEPREFIX:-}" ] && [ -r "$prefix_file" ]; then
+    WINEPREFIX=$(cat "$prefix_file")
+fi
+export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-80dz}"
+export WINEDEBUG="${WINEDEBUG:--all}"
+exec wine "C:\\Program Files (x86)\\80duizhan\\80launch.exe" "$@"

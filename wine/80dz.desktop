@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=80对战平台
+Name[en]=80 Battle Platform
+Comment=Warcraft III online battle platform (Wine)
+Exec=80dz %U
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true
+StartupWMClass=steam_proton

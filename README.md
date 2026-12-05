@@ -7,6 +7,13 @@
 
 My config file for linux.
 
+## 80对战平台 on Wine
+
+See [the Wine setup guide](notes/80dz-wine.md) for installing the 80对战平台
+Warcraft III client in an isolated prefix. It documents the vendor installer's
+broken NSIS CRC check and the `/NCRC` workaround. The reusable launcher,
+desktop entry, and installer are in [`wine`](wine).
+
 ## Standard development environment in docker
 
 ./docker/dev/Dockerfile
