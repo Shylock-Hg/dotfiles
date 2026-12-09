@@ -17,6 +17,6 @@ tar -cf bundle.tar forgejo.tar.zst.gpg  shylock.tar.zst.gpg headscale.dump.tar.z
 mkisofs -J -r -V "MY_DATA_BUNDLE" -o bundle.iso bundle.tar gpg
 
 # cleanup
-rm -rf ./gitlab.* ./shylock.* ./gpg ./forgejo.* headscale.dump.tar.zst openclash.dump.tar.zst #elpa-mirror-*
+#rm -rf ./gitlab.* ./shylock.* ./gpg ./forgejo.* headscale.dump.tar.zst openclash.dump.tar.zst #elpa-mirror-*
 
 popd

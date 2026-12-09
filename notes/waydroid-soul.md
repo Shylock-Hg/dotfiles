@@ -47,21 +47,79 @@ upgrade rather than installing against a partially refreshed rolling system.
 `/usr/bin/waydroid` uses `#!/usr/bin/env python3`. This workstation puts
 `~/.local/py/bin` before `/usr/bin`, so invoking it directly selected a custom
 Python without the distribution's D-Bus bindings (`No module named 'dbus'`).
-Use `/usr/bin/python3 /usr/bin/waydroid`, or install this user launcher:
+Use `/usr/bin/python3 /usr/bin/waydroid`, or install the repository's user
+launcher (run from the repository root):
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-cat > "$HOME/.local/bin/waydroid" <<'EOF'
-#!/bin/sh
-exec /usr/bin/python3 /usr/bin/waydroid "$@"
-EOF
-chmod +x "$HOME/.local/bin/waydroid"
+install -m 755 waydroid/waydroid-launcher "$HOME/.local/bin/waydroid"
 command -v waydroid  # should resolve to ~/.local/bin/waydroid
 /usr/bin/python3 -c 'import dbus, gi, gbinder'
 ```
 
 The desktop launchers use `waydroid` too, so ensure `~/.local/bin` is in the
 desktop session's PATH. Keep systemd's container service on the system PATH.
+
+### KDE launch fails with `Already tracking a session`
+
+On 2026-11-16, Soul launches after resume failed with this error in
+`journalctl -b -u waydroid-container.service`. The container manager retained
+the previous session while its desktop D-Bus owner (`id.waydro.Session`) was
+gone. `waydroid app launch` tried to start another session, which the container
+manager rejected. An active container system service alone does not establish
+a healthy desktop session.
+
+The checked-in launcher recovers this state before app launches, app intents,
+session starts, and `show-full-ui`. It checks that the desktop D-Bus owner is
+absent, the recorded session belongs to the current user, and its process no
+longer exists. It then calls the container manager's `Stop(False)` to clear the
+orphan without signalling a stale PID, before running the normal Waydroid
+command with distribution Python. Healthy sessions and live session processes
+are left alone.
+
+Recovery was verified by terminating the desktop session process, then opening
+Soul through KDE's desktop entry. The journal recorded
+`Recovering orphaned Waydroid session` followed by `Android with user 0 is ready`;
+the session and container were running and `waydroid.active_apps` was
+`cn.soulapp.android`.
+
+### Soul opens but remains unresponsive
+
+An active-app property does not prove that Soul can respond to input. The
+2026-11-16 investigation found a separate native crash in
+`~/.local/share/waydroid/data/tombstones/tombstone_01`: `libndk_translation.so`
+called through `ResetAllExecRegions` and `CloneGuestThread`, then the Android
+linker aborted with `fdsan: attempted to close file descriptor 128, expected
+to be unowned, actually owned by sqlite 0x80`. An earlier ANR trace also showed
+Soul blocked in the translation layer. Android subsequently reported that the
+previous Soul process "refused to die", preventing a normal app restart.
+
+A compatibility workaround is to add this to `[properties]` in
+`/var/lib/waydroid/waydroid.cfg`:
+
+```ini
+debug.fdsan = warn_once
+```
+
+The same property must be present in `/var/lib/waydroid/waydroid_base.prop`
+until that generated file is regenerated from the configuration:
+
+```text
+debug.fdsan=warn_once
+```
+
+Back up both files before changing them. Restart the container service and
+relaunch Soul from the desktop. Setting the runtime property and force-stopping
+Soul did not clear the already stuck process; a clean container boot was needed.
+The tested boot produced a live Soul UI hierarchy instead of the stuck splash
+screen, an empty crash buffer, and a responsive input channel. The user
+confirmed that clicking the 星球 and 广场 tabs worked. The original files were
+saved as `waydroid.cfg.before-fdsan-workaround` and
+`waydroid_base.prop.before-fdsan-test` in `/var/lib/waydroid`.
+This is a workaround for the installed ARM translator, not a repair to
+its native code: it changes fdsan's error policy for the Android environment
+from aborting to warning once. See [Android's fdsan implementation](https://android.googlesource.com/platform/bionic/+/master/libc/bionic/fdsan.cpp).
+To undo it, restore the backed-up files and restart the container.
 
 ## Initialize Android and ARM translation
 

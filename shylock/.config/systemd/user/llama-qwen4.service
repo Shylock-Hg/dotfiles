@@ -1,0 +1,16 @@
+[Unit]
+Description=llama.cpp router serving Qwen4-35B-A3B (system package)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+ExecStart=/usr/bin/llama-server \
+  --models-preset %h/.config/llama-server/models.ini \
+  --host 127.0.0.1 --port 9932
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

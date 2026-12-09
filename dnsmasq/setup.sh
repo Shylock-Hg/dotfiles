@@ -30,7 +30,10 @@ sudo cp $SCRIPT_DIR/resolved-forgejo.conf /etc/systemd/resolved.conf.d/forgejo.c
 # the DHCP resolver from the router, while dnsmasq still covers shylockhg.me and
 # forwards headscale.internal to MagicDNS so tailnet names keep resolving.
 if command -v tailscale >/dev/null 2>&1; then
-  sudo tailscale set --accept-dns=false || true
+  if ! sudo tailscale set --accept-dns=false; then
+    echo 'Failed to disable the Tailscale DNS catch-all.' >&2
+    exit 1
+  fi
 fi
 
 # A reboot also picks all of this up; do it now when systemd is running.
