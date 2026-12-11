@@ -1,4 +1,5 @@
 """Exercise installer failure paths without Android or network access."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -128,6 +129,23 @@ class WaydroidSetupTests(unittest.TestCase):
             with self.subTest(args=args):
                 self.assertNotEqual(self.run_setup(*args).returncode, 0)
         self.assertEqual(json.loads(self.state.read_text()), [])
+
+
+class WaydroidLauncherTests(unittest.TestCase):
+    def test_likedi_is_reset_before_launch(self):
+        launcher = ROOT / 'shylock/.local/bin/waydroid'
+        self.assertTrue(os.access(launcher, os.X_OK))
+        module = ast.parse(launcher.read_text())
+        for node in module.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            if not any(isinstance(target, ast.Name) and
+                       target.id == 'RESET_BEFORE_LAUNCH'
+                       for target in node.targets):
+                continue
+            self.assertIn('com.zr.likedi', ast.literal_eval(node.value))
+            return
+        self.fail('RESET_BEFORE_LAUNCH is not defined')
 
 
 if __name__ == '__main__':
