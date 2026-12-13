@@ -45,6 +45,24 @@ its SHA-256, and checks a small proof. The script installs the resulting
 package with `pacman -U`. It skips an installed version that is current or newer.
 To upgrade, update `pkgver` and `sha256sums` in the PKGBUILD and rerun the script.
 
+## TLA⁺ Proof Manager on Arch and CachyOS
+
+Workstation setup installs `tlapm` on x86_64. To install or update it
+separately, run these commands from the repo root as a regular user.
+
+```sh
+./pacman/tlapm/setup.sh
+pacman -Q tlapm
+tlapm --version
+```
+
+The script reads the upload time and SHA-256 checksum from the
+[rolling 1.6.0 prerelease](https://github.com/tlaplus/tlapm/releases/tag/1.6.0-pre).
+It skips current or newer installations. Otherwise, `makepkg` verifies the
+archive and checks a small proof with the bundled Z3 solver before the
+script installs the package with `sudo pacman -U`. The package version
+includes the upload timestamp. `tlapm --version` prints the upstream commit.
+
 ## OpenCLI on Arch and CachyOS
 
 Workstation setup installs [OpenCLI](https://github.com/jackwener/opencli).

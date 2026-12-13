@@ -1,0 +1,28 @@
+pkgname=tlapm
+pkgver=1.6.0pre.${TLAPM_REVISION:?Run setup.sh to resolve the rolling release}
+pkgrel=1
+pkgdesc='TLA+ Proof Manager with bundled prover backends'
+arch=('x86_64')
+url='https://github.com/tlaplus/tlapm'
+license=('BSD-2-Clause')
+depends=('glibc' 'gcc-libs' 'zlib')
+optdepends=('java-runtime: SANY parser')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz")
+sha256sums=("${TLAPM_SHA256:?Run setup.sh to obtain the archive checksum}")
+
+check() {
+    cat > Smoke.tla <<'TLA'
+---- MODULE Smoke ----
+EXTENDS TLAPS, Naturals
+THEOREM 1 + 1 = 2 BY SMT
+====
+TLA
+    ./tlapm/bin/tlapm --strict --nofp Smoke.tla
+}
+
+package() {
+    install -Dm755 tlapm/bin/tlapm -t "$pkgdir/usr/bin"
+    cp -R tlapm/lib "$pkgdir/usr/"
+    install -Dm644 tlapm/doc/tlapm/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -55,6 +55,7 @@ else
       "${REQUIRED_PACKAGES[@]}" "${OPTIONAL_PACKAGES[@]}"
   if [[ $(uname -m) == x86_64 ]]; then
     "$SCRIPT_DIR/lean4/setup.sh" || exit 1
+    "$SCRIPT_DIR/tlapm/setup.sh" || exit 1
   fi
   "$SCRIPT_DIR/opencli/setup.sh" || exit 1
   yay -S --noconfirm pgyvisitor tinymist antigravit-cli
