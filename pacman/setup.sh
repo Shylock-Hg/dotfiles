@@ -53,5 +53,8 @@ if [[ ${IN_CI:-false} == true ]]; then
 else
   sudo pacman -S --noconfirm --needed \
       "${REQUIRED_PACKAGES[@]}" "${OPTIONAL_PACKAGES[@]}"
+  if [[ $(uname -m) == x86_64 ]]; then
+    "$SCRIPT_DIR/lean4/setup.sh" || exit 1
+  fi
   yay -S --noconfirm pgyvisitor tinymist antigravit-cli
 fi

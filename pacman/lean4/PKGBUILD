@@ -1,0 +1,33 @@
+pkgname=lean4
+pkgver=4.36.0
+pkgrel=1
+pkgdesc='Lean theorem prover and programming language, including Lake'
+arch=('x86_64')
+url='https://lean-lang.org/'
+license=('Apache-2.0')
+depends=('glibc' 'bash' 'git' 'curl' 'make')
+provides=("lean=$pkgver")
+conflicts=('lean')
+# Keep the upstream toolchain intact, including the static libraries used by Lake.
+options=('!strip' '!debug' 'staticlibs')
+source=("https://github.com/leanprover/lean4/releases/download/v$pkgver/lean-$pkgver-linux.tar.zst")
+sha256sums=('2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb')
+
+check() {
+    cd "lean-$pkgver-linux"
+    ./bin/lean --stdin <<< 'example : 2 + 2 = 4 := by decide'
+    ./bin/lake --version
+}
+
+package() {
+    local tool
+    install -d "$pkgdir/opt" "$pkgdir/usr/bin" "$pkgdir/usr/share/licenses"
+    mv "lean-$pkgver-linux" "$pkgdir/opt/lean4"
+    # Expose Lean's commands without shadowing the system clang and linker.
+    for tool in "$pkgdir"/opt/lean4/bin/{lean*,lake}; do
+        ln -s "/opt/lean4/bin/${tool##*/}" "$pkgdir/usr/bin/"
+    done
+    # leanmake locates its makefile relative to the command on PATH.
+    ln -s /opt/lean4/share/lean "$pkgdir/usr/share/lean"
+    install -Dm644 "$pkgdir"/opt/lean4/LICENSE{,S} -t "$pkgdir/usr/share/licenses/lean4"
+}

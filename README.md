@@ -27,6 +27,24 @@ switch in separate cacheable layers:
 docker build --file docker/Dockerfile --tag shylockhg/opensuse:latest .
 ```
 
+## Lean 4 on Arch and CachyOS
+
+Workstation setup installs Lean and Lake on x86_64. To install just these
+tools, run the following from the repo root as a regular user.
+
+```sh
+./pacman/lean4/setup.sh
+pacman -Q lean4
+lean --version
+lake --version
+```
+
+The [local PKGBUILD](pacman/lean4/PKGBUILD) downloads the
+[official Lean release](https://github.com/leanprover/lean4/releases), verifies
+its SHA-256, and checks a small proof. The script installs the resulting
+package with `pacman -U`. It skips an installed version that is current or newer.
+To upgrade, update `pkgver` and `sha256sums` in the PKGBUILD and rerun the script.
+
 ## Video creation for AI agents
 
 Normal workstation setup installs these tools on openSUSE Tumbleweed and
