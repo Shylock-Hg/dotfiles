@@ -1,7 +1,7 @@
 pkgname=tlapm
 pkgver=1.6.0pre.${TLAPM_REVISION:?Run setup.sh to resolve the rolling release}
-pkgrel=1
-pkgdesc='TLA+ Proof Manager with bundled prover backends'
+pkgrel=2
+pkgdesc='TLA+ Proof Manager and language server with bundled prover backends'
 arch=('x86_64')
 url='https://github.com/tlaplus/tlapm'
 license=('BSD-2-Clause')
@@ -22,7 +22,8 @@ TLA
 }
 
 package() {
-    install -Dm755 tlapm/bin/tlapm -t "$pkgdir/usr/bin"
+    install -Dm755 tlapm/bin/tlapm tlapm/bin/tlapm_lsp -t "$pkgdir/usr/bin"
+    "$pkgdir/usr/bin/tlapm_lsp" --help=plain >/dev/null
     cp -R tlapm/lib "$pkgdir/usr/"
     install -Dm644 tlapm/doc/tlapm/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
 }

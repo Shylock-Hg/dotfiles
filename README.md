@@ -47,13 +47,15 @@ To upgrade, update `pkgver` and `sha256sums` in the PKGBUILD and rerun the scrip
 
 ## TLA⁺ Proof Manager on Arch and CachyOS
 
-Workstation setup installs `tlapm` on x86_64. To install or update it
-separately, run these commands from the repo root as a regular user.
+Workstation setup installs `tlapm` and its language server `tlapm_lsp` on x86_64.
+To install or update just this package, run these commands from the repo root
+as a regular user.
 
 ```sh
 ./pacman/tlapm/setup.sh
 pacman -Q tlapm
 tlapm --version
+tlapm_lsp --help
 ```
 
 The script reads the upload time and SHA-256 checksum from the
