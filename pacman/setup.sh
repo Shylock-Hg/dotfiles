@@ -37,6 +37,7 @@ OPTIONAL_PACKAGES=(
     libreoffice-fresh libreoffice-fresh-zh-cn libreoffice-fresh-zh-tw \
     cdrtools dvd+rw-tools \
     ffmpeg imagemagick blender espeak-ng kdenlive \
+    godot godot-mono krita audacity \
     gitleaks \
     opencode glab github-cli openai-codex claude-code \
     forgejo forgejo-cli forgejo-runner
