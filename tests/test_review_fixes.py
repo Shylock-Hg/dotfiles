@@ -181,6 +181,24 @@ class RegressionTests(unittest.TestCase):
         for stage in ('certs', 'nginx'):
             self.assertIn(['sudo', 'env', 'IN_CI=false', f'./{stage}/setup.sh'], self.commands())
 
+    def test_dnsmasq_only_requires_tailscaled_outside_ci(self):
+        # Record privileged commands without touching host configuration.
+        sudo = self.bin / 'sudo'
+        sudo.write_text('''#!/bin/sh
+echo "$*" >> "$COMMAND_LOG"
+if [ "$1" = tailscale ]; then exit 1; fi
+''')
+        self.env['IN_CI'] = 'true'
+        result = self.run_script(ROOT / 'dnsmasq/setup.sh')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('/etc/dnsmasq.d/tailscale.conf', self.log.read_text())
+        self.assertNotIn('tailscale set', self.log.read_text())
+
+        self.env.pop('IN_CI')
+        result = self.run_script(ROOT / 'dnsmasq/setup.sh')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('tailscale set --accept-dns=false', self.log.read_text())
+
     def test_setup_stops_when_native_tailscale_installation_is_broken(self):
         checkout, _ = self.setup_fixture()
         self.env['TAILSCALE_STATUS'] = '1'

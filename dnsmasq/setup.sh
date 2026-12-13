@@ -29,7 +29,8 @@ sudo cp $SCRIPT_DIR/resolved-forgejo.conf /etc/systemd/resolved.conf.d/forgejo.c
 # the ~130 ms the domestic answer costs. Dropping the catch-all leaves `~.` to
 # the DHCP resolver from the router, while dnsmasq still covers shylockhg.me and
 # forwards headscale.internal to MagicDNS so tailnet names keep resolving.
-if command -v tailscale >/dev/null 2>&1; then
+# CI containers have the CLI but no running tailscaled.
+if [[ ${IN_CI:-false} != true ]] && command -v tailscale >/dev/null 2>&1; then
   if ! sudo tailscale set --accept-dns=false; then
     echo 'Failed to disable the Tailscale DNS catch-all.' >&2
     exit 1

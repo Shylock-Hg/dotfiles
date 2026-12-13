@@ -45,6 +45,22 @@ its SHA-256, and checks a small proof. The script installs the resulting
 package with `pacman -U`. It skips an installed version that is current or newer.
 To upgrade, update `pkgver` and `sha256sums` in the PKGBUILD and rerun the script.
 
+## OpenCLI on Arch and CachyOS
+
+Workstation setup installs [OpenCLI](https://github.com/jackwener/opencli).
+To install it separately, run these commands from the repo root as a regular user.
+
+```sh
+./pacman/opencli/setup.sh
+pacman -Q opencli
+opencli --version
+```
+
+The [PKGBUILD](pacman/opencli/PKGBUILD) verifies the npm tarball with SHA-512
+and bundles runtime dependencies. The script installs the package with
+`sudo pacman -U` and skips current or newer installations. To upgrade, update
+`pkgver` and `sha512sums` in the PKGBUILD and rerun the script.
+
 ## Video creation for AI agents
 
 Normal workstation setup installs these tools on openSUSE Tumbleweed and

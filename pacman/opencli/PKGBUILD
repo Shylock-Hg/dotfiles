@@ -1,0 +1,26 @@
+pkgname=opencli
+pkgver=2.1.0
+pkgrel=1
+pkgdesc='Command-line interface for websites and desktop apps'
+arch=('any')
+url='https://github.com/jackwener/opencli'
+license=('Apache-2.0')
+depends=('nodejs>=20.18.1')
+makedepends=('npm')
+source=("https://registry.npmjs.org/@jackwener/opencli/-/opencli-$pkgver.tgz")
+noextract=("opencli-$pkgver.tgz")
+sha512sums=('3326e29aac0aa2816a8e9f8b3ea6deb87bc33c34369a21773932317f82d4a32a0c153e6b5c7bd0b73555cd8f4a34a109060bf0ebaf9d498b240e96370d18fa25')
+
+build() {
+    # Stage the CLI without running npm hooks that modify the user's home.
+    npm install --global --prefix "$srcdir/usr" --ignore-scripts --no-audit --no-fund \
+        "./opencli-$pkgver.tgz"
+}
+
+check() {
+    HOME="$srcdir" ./usr/bin/opencli --version | grep -Fx "$pkgver"
+}
+
+package() {
+    cp -a usr "$pkgdir/"
+}
