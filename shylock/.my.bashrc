@@ -16,11 +16,6 @@ export PS1='\u@\h \[\e[32m\]\w\[\e[91m\]$(__git_ps1)\[\e[00m\]$ '
 # script
 PATH="$PATH:$HOME/sh"
 
-# for wine app
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
-
 export EDITOR='emacsclient'
 export SYSTEMD_EDITOR='emacsclient'
 
@@ -52,8 +47,8 @@ alias restartplasma='systemctl --user restart plasma-plasmashell.service'
 # enable starship
 eval "$(starship init bash)"
 
-
-PATH="$PATH:$HOME/.local/bin"
+# Find the Wine wrapper before /usr/bin/wine.
+PATH="$HOME/.local/bin:$PATH"
 
 # kimi-code
 export PATH="~/.kimi-code/bin:$PATH"
