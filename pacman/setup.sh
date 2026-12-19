@@ -17,7 +17,7 @@ REQUIRED_PACKAGES=(
 )
 
 OPTIONAL_PACKAGES=(
-    code yay mold ninja cmake clang lldb \
+    yay mold ninja cmake clang lldb \
     libc++ libc++abi \
     ripgrep vim emacs \
     rclone inotify-tools \
@@ -39,7 +39,7 @@ OPTIONAL_PACKAGES=(
     ffmpeg imagemagick blender espeak-ng kdenlive \
     godot godot-mono krita audacity \
     gitleaks \
-    opencode glab github-cli openai-codex claude-code \
+    opencode glab github-cli openai-codex claude-code antigravity-cli \
     forgejo forgejo-cli forgejo-runner
 )
 
@@ -59,5 +59,5 @@ else
     "$SCRIPT_DIR/tlapm/setup.sh" || exit 1
   fi
   "$SCRIPT_DIR/opencli/setup.sh" || exit 1
-  yay -S --noconfirm pgyvisitor tinymist antigravit-cli
+  yay -S --noconfirm pgyvisitor tinymist
 fi

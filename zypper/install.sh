@@ -13,7 +13,7 @@ OPTIONAL_PACKAGES=(
     vim cmake git ctags clang lldb \
     libc++1 libc++-devel libc++abi1 libc++abi-devel \
     mold ninja zstd ripgrep \
-    code wget alacritty emacs rclone inotify-tools nodejs-default npm-default \
+    wget alacritty emacs rclone inotify-tools nodejs-default npm-default \
     python313 python313-pip \
     powerline-fonts jetbrains-mono-fonts \
     google-noto-sans-cjk-fonts google-noto-sans-fonts google-noto-serif-fonts \
