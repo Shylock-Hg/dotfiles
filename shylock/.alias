@@ -1,1 +1,2 @@
 alias cmake='cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
+alias codex='codex --no-alt-screen'
